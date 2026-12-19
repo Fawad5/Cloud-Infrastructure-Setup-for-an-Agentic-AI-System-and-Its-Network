@@ -1,0 +1,11 @@
+# Secrets - never commit these
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Database backups (may contain user data)
+backups/
+*.sql.bak

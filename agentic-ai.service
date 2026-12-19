@@ -1,0 +1,34 @@
+# systemd service for the Agentic AI app.
+# Install on the VM:
+#   sudo cp agentic-ai.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now agentic-ai
+#   systemctl status agentic-ai
+#
+# The app runs as the non-root user "agentapp" and listens only on
+# 127.0.0.1:8000. Nginx (port 80) is the only public entry point, so
+# port 8000 never needs to be opened in the firewall / NSG.
+
+[Unit]
+Description=Agentic AI System (SNA assignment)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=agentapp
+Group=agentapp
+WorkingDirectory=/opt/agentic-ai-app
+EnvironmentFile=/opt/agentic-ai-app/.env
+ExecStart=/opt/agentic-ai-app/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=on-failure
+RestartSec=5
+
+# Basic hardening: the service cannot gain new privileges or see /home
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
